@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriceRadar — Real-Time Price Intelligence</title>
+  <meta name="description" content="Track live product prices and historical trends from Amazon India in real time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Syne: editorial headers · DM Mono: data/code values -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- =====================================================================
+       NOISE OVERLAY — creates subtle film-grain texture over the background
+       ===================================================================== -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       HEADER / NAV
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="header-inner container">
+      <div class="logo">
+        <span class="logo-icon">◎</span>
+        <span class="logo-text">Price<strong>Radar</strong></span>
+      </div>
+      <nav class="header-nav">
+        <a href="#search-section"  class="nav-link">Search</a>
+        <a href="#history-section" class="nav-link">History</a>
+        <span class="health-badge" id="health-badge" title="API Status">
+          <span class="pulse-dot"></span>
+          <span class="health-label">Connecting…</span>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HERO
+       ===================================================================== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">Live Price Intelligence</div>
+      <h1 class="hero-headline">
+        Track Any Product.<br/>
+        <span class="headline-accent">Watch Prices Move.</span>
+      </h1>
+      <p class="hero-sub">
+        Real-time price scraping from Amazon India — with historical trends,
+        availability tracking, and analytics built in.
+      </p>
+    </div>
+    <!-- Decorative grid lines -->
+    <div class="hero-grid" aria-hidden="true">
+      <div class="grid-line"></div><div class="grid-line"></div>
+      <div class="grid-line"></div><div class="grid-line"></div>
+      <div class="grid-line"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SEARCH SECTION
+       ===================================================================== -->
+  <main class="container">
+    <section id="search-section" class="section">
+      <div class="section-label">01 — Search</div>
+      <h2 class="section-title">Find Live Prices</h2>
+
+      <form id="search-form" class="search-form" autocomplete="off" novalidate>
+        <div class="input-group">
+          <label for="search-input" class="sr-only">Search product</label>
+          <span class="input-icon" aria-hidden="true">⌕</span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="gaming laptop, iPhone 15, Sony WH-1000XM5…"
+            minlength="2"
+            maxlength="200"
+            required
+          />
+          <div class="limit-group">
+            <label for="limit-select" class="limit-label">Results</label>
+            <select id="limit-select" class="limit-select">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-search" id="btn-search">
+          <span class="btn-text">Search Prices</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </form>
+
+      <!-- Validation error -->
+      <div class="form-error" id="form-error" role="alert" hidden></div>
+
+      <!-- ============================================================
+           LOADING STATE
+           ============================================================ -->
+      <div class="loading-panel" id="loading-panel" hidden>
+        <div class="radar-ring" aria-label="Scraping Amazon India…">
+          <div class="ring r1"></div>
+          <div class="ring r2"></div>
+          <div class="ring r3"></div>
+          <div class="radar-dot"></div>
+        </div>
+        <p class="loading-headline">Scraping Amazon India…</p>
+        <p class="loading-sub">Launching headless browser · Parsing listings · Normalizing data</p>
+        <div class="pipeline-steps">
+          <span class="step active" id="step-scrape">Scraping</span>
+          <span class="step-sep">›</span>
+          <span class="step" id="step-ingest">Ingesting</span>
+          <span class="step-sep">›</span>
+          <span class="step" id="step-store">Storing</span>
+          <span class="step-sep">›</span>
+          <span class="step" id="step-respond">Responding</span>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           ERROR STATE
+           ============================================================ -->
+      <div class="error-panel" id="error-panel" role="alert" hidden>
+        <div class="error-icon">✕</div>
+        <h3 class="error-title">Something went wrong</h3>
+        <p class="error-message" id="error-message"></p>
+        <button class="btn-retry" id="btn-retry">Try Again</button>
+      </div>
+
+      <!-- ============================================================
+           RESULTS TABLE
+           ============================================================ -->
+      <div id="results-section" hidden>
+        <div class="results-meta">
+          <span class="results-count" id="results-count"></span>
+          <span class="results-query">for <em id="results-query-label"></em></span>
+          <span class="results-timestamp" id="results-timestamp"></span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="price-table" id="price-table" aria-label="Live price results">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-product">Product</th>
+                <th class="col-price">Price (₹)</th>
+                <th class="col-category">Tier</th>
+                <th class="col-avail">Availability</th>
+                <th class="col-platform">Platform</th>
+                <th class="col-time">Scraped At</th>
+                <th class="col-link">Link</th>
+              </tr>
+            </thead>
+            <tbody id="price-table-body">
+              <!-- Rows injected by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-icon">∅</div>
+        <p>No results found. Try a different search term.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PRICE HISTORY SECTION
+         =================================================================== -->
+    <section id="history-section" class="section">
+      <div class="section-label">02 — Analytics</div>
+      <h2 class="section-title">Price History</h2>
+      <p class="section-desc">
+        View historical price trends for any product tracked in the system.
+      </p>
+
+      <form id="history-form" class="search-form" autocomplete="off" novalidate>
+        <div class="input-group">
+          <span class="input-icon" aria-hidden="true">◷</span>
+          <input
+            type="text"
+            id="history-input"
+            class="search-input"
+            placeholder="Enter product name to view history…"
+            minlength="2"
+            required
+          />
+          <div class="limit-group">
+            <label for="days-select" class="limit-label">Days</label>
+            <select id="days-select" class="limit-select">
+              <option value="7">7d</option>
+              <option value="30" selected>30d</option>
+              <option value="90">90d</option>
+              <option value="365">1yr</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-search" id="btn-history">
+          <span class="btn-text">View History</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </form>
+      <div class="chart-wrapper">
+      <canvas id="priceChart" height="120"></canvas>
+      </div>
+      <!-- Analytics cards -->
+      <div class="analytics-grid" id="analytics-grid" hidden>
+        <div class="stat-card" id="stat-min">
+          <div class="stat-label">Min Price</div>
+          <div class="stat-value" id="val-min">—</div>
+        </div>
+        <div class="stat-card" id="stat-max">
+          <div class="stat-label">Max Price</div>
+          <div class="stat-value" id="val-max">—</div>
+        </div>
+        <div class="stat-card" id="stat-avg">
+          <div class="stat-label">Avg Price</div>
+          <div class="stat-value" id="val-avg">—</div>
+        </div>
+        <div class="stat-card" id="stat-trend">
+          <div class="stat-label">Trend</div>
+          <div class="stat-value trend-value" id="val-trend">—</div>
+        </div>
+        <div class="stat-card" id="stat-change">
+          <div class="stat-label">Change %</div>
+          <div class="stat-value" id="val-change">—</div>
+        </div>
+        <div class="stat-card" id="stat-records">
+          <div class="stat-label">Data Points</div>
+          <div class="stat-value" id="val-records">—</div>
+        </div>
+      </div>
+
+      <!-- History table -->
+      <div id="history-results" hidden>
+        <div class="table-wrapper">
+          <table class="price-table" id="history-table" aria-label="Price history">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-time">Timestamp</th>
+                <th class="col-price">Price (₹)</th>
+                <th class="col-avail">Availability</th>
+                <th class="col-category">Tier</th>
+                <th class="col-platform">Platform</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="empty-state" id="history-empty" hidden>
+        <div class="empty-icon">◌</div>
+        <p>No history found. Search for a product first, then check its history.</p>
+      </div>
+
+      <div class="loading-panel" id="history-loading" hidden>
+        <div class="radar-ring" aria-label="Loading history…">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="radar-dot"></div>
+        </div>
+        <p class="loading-headline">Fetching price history…</p>
+      </div>
+
+      <div class="error-panel" id="history-error" hidden>
+        <div class="error-icon">✕</div>
+        <p class="error-message" id="history-error-msg"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">◎ PriceRadar</span>
+      <span class="footer-meta">
+        Group C12
+      </span>
+      <span class="footer-version">v1.0.0</span>
+    </div>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>

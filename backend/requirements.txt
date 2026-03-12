@@ -1,0 +1,38 @@
+# =============================================================================
+# Real-Time Product Search & Price Tracker — Backend Dependencies
+# =============================================================================
+# Install all dependencies with:
+#   pip install -r requirements.txt
+#
+# Python version: 3.10+ recommended
+# =============================================================================
+
+# --- Web Framework ---
+fastapi==0.110.0          # Modern async Python web framework
+uvicorn[standard]==0.29.0 # ASGI server for FastAPI (with websocket support)
+
+# --- Data Validation ---
+pydantic==2.6.4           # Data validation for models and API schemas
+
+# --- Web Scraping ---
+selenium==4.19.0          # Browser automation for scraping
+webdriver-manager==4.0.1  # Auto-downloads correct ChromeDriver binary
+
+# --- HTTP Client (for future REST-based scrapers) ---
+httpx==0.27.0             # Async HTTP client (faster than requests for async code)
+requests==2.31.0          # Sync HTTP client
+
+# --- Database ---
+# SQLite is included in Python's standard library (no pip install needed)
+# Uncomment below for PostgreSQL in production:
+# psycopg2-binary==2.9.9
+
+# --- Environment & Configuration ---
+python-dotenv==1.0.0      # Load .env files for secrets (API keys, DB URLs)
+
+# --- Utilities ---
+python-multipart==0.0.9   # Required for FastAPI form data parsing
+
+# --- Development / Testing (optional but recommended) ---
+pytest==8.1.1             # Testing framework
+httpx==0.27.0             # Also used for TestClient in FastAPI tests
